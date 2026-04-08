@@ -1,0 +1,38 @@
+void checkPriceOvertake() {
+   for (int nOrders = OrdersTotal() - 1; nOrders >= 0; nOrders--) {
+      if (OrderSelect(nOrders, SELECT_BY_POS, MODE_TRADES)) {
+         int ticket = OrderTicket();
+         double tp = OrderTakeProfit();
+         double sl = OrderStopLoss();
+         double ent = OrderOpenPrice();
+         string sort = OrderComment();
+         string act = OrderType();
+         string curr = OrderSymbol();
+         int id = OrderMagicNumber();
+         
+         if (act == "buy") {
+            double bid = MarketInfo(curr, MODE_BID);
+            double profitArea = tp - ent;
+            double halfArea = profitArea / 2;
+            double newSL = ent + halfArea;
+
+            if (checkTPReach(act, tp, bid)) {
+               modifySL(ticket, ent, newSL, tp);
+            }
+
+         } else if(act == "sell") {
+            double ask = MarketInfo(curr, MODE_ASK);
+            double profitArea = ent - tp;
+            double halfArea = profitArea / 2;
+            double newSL = tp + halfArea;
+
+            if (checkTPReach(act, tp, ask)) {
+               modifySL(ticket, ent, newSL, tp);
+            }
+         } else {
+            string errorMessage = StringFormat("[!] Unrecognized ticket action: %s", act);
+            Print(errorMessage);
+         }
+      }
+   }
+}
